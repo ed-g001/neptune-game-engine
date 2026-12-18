@@ -66,6 +66,7 @@ if (APPLE)
         "-framework AppKit"
         "-framework Foundation"
         "-framework UniformTypeIdentifiers"
+        "-framework Cocoa"
     )
 endif()
 
@@ -131,6 +132,7 @@ if (APPLE)
             "-framework AppKit"
             "-framework Foundation"
             "-framework UniformTypeIdentifiers"
+            "-framework Cocoa"
         )
     add_custom_command(TARGET test_example_1 POST_BUILD
         COMMAND install_name_tool -change @rpath/libneptuneSource.dylib @executable_path/libneptuneSource.dylib

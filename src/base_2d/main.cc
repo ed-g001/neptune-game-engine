@@ -33,6 +33,7 @@ int runApp(int argc, char **argv) {
     neptune::fixFileExplorerPolicy();
     std::string filePath = neptune::getFileFromPicker();
     neptune::Game game;
+    game.initSDL();
     if (filePath.empty()) {
         neptune::game_log("No file stuff was selected, or user is on unsupported platform", neptune::WARNING);
         game.loadGame_DEBUG("exampleProject.project", true);

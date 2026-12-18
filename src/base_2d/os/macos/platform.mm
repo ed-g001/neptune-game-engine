@@ -40,11 +40,11 @@ void fixFileExplorerPolicy() {
     if (!fixActivationPolicy) {
         [NSApplication sharedApplication];
         [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
-        [NSApp finishLaunching];
         [NSApp activateIgnoringOtherApps:YES];
         fixActivationPolicy = YES;
     }
 }
+
 
 /**
   * Simple testing function to check if it links right...

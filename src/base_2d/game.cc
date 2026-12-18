@@ -160,7 +160,7 @@ namespace neptune {
     }
 
     void InputService::bindKeybind(int key, sol::protected_function func) {
-        game_log("Binding key: " + std::to_string(key));
+        game_log("From game: Binding key: " + std::to_string(key));
         keybinds[key] = func;
     }
 
@@ -240,16 +240,27 @@ namespace neptune {
         }
         return nullptr;
     }
-    void Game::init() {
+    void Game::initSDL() {
         #ifdef _WIN32
             ::SetProcessDPIAware();
         #endif
         if (SDL_Init(SDL_INIT_EVERYTHING) != 0) {
             game_log("SDL could not initialize! SDL_Error: " + std::string(SDL_GetError()), neptune::CRITICAL);
         }
+        game_log("Loaded SDL");
         if (TTF_Init() != 0) {
             game_log("Couldn't start TTF! Error:" + std::string(TTF_GetError()), neptune::CRITICAL);
         }
+        game_log("Loaded TTF");
+        if (Mix_OpenAudio(22050, MIX_DEFAULT_FORMAT, 2, 1024) < 0) {
+            game_log("SDL_mixer could not initialize! SDL_mixer Error: " + std::string(Mix_GetError()), neptune::CRITICAL);
+        }
+        if (Mix_Init(MIX_INIT_MP3 | MIX_INIT_FLAC) == 0) {
+            game_log("Couldn't run Mix_Init! SDL_mixer Error: " + std::string(Mix_GetError()), neptune::CRITICAL);
+        }
+        game_log("Loaded mixer");
+    }
+    void Game::init() {
         std::string execPath = getExecutablePath();
         std::string execDir = std::filesystem::path(execPath).parent_path().string();
         game_log("Looking for fonts in: " + execDir + "/assets/fonts");
@@ -262,13 +273,6 @@ namespace neptune {
                 fontPaths.insert({fontName, dir.path().string()});
             }
         }
-        if (Mix_OpenAudio(22050, MIX_DEFAULT_FORMAT, 2, 1024) < 0) {
-            game_log("SDL_mixer could not initialize! SDL_mixer Error: " + std::string(Mix_GetError()), neptune::CRITICAL);
-        }
-        if (Mix_Init(MIX_INIT_MP3 | MIX_INIT_FLAC) == 0) {
-            game_log("Couldn't run Mix_Init! SDL_mixer Error: " + std::string(Mix_GetError()), neptune::CRITICAL);
-        }
-        game_log("Loaded mixer");
         Mix_AllocateChannels(32);
         //fonts.insert({"FreeSans", TTF_OpenFont("FreeSans.ttf", 24)});
         for (const auto& [name, font] : fonts) {
@@ -287,6 +291,8 @@ namespace neptune {
         }
         window = SDL_CreateWindow(sceneLoadingService.gameName.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_WINDOW_SHOWN | flags);
         SDL_GetWindowSize(window, &SCREEN_WIDTH, &SCREEN_HEIGHT);
+        SDL_RaiseWindow(window);
+        SDL_PumpEvents();
         std::cout << "W x H:" << SCREEN_WIDTH << " : " << SCREEN_HEIGHT << "\n";
         if(!window)
         {
@@ -385,7 +391,7 @@ namespace neptune {
                     auto& textPtr = std::get<std::unique_ptr<neptune::Text>>(*variant);
                     textPtr->changeText(currentInputtedText);
                 }
-                if (e.type == SDL_KEYDOWN && !SDL_IsTextInputActive() && currentEditTextboxId.empty()) {
+                if (e.type == SDL_KEYDOWN && currentEditTextboxId.empty()) {
                     inputService.setCurrentKeyDown(static_cast<int>(e.key.keysym.sym));
                     inputService.runKeybindFunc(static_cast<int>(e.key.keysym.sym));
                 } else if (e.type == SDL_KEYDOWN && SDL_IsTextInputActive() && !currentEditTextboxId.empty()) {
@@ -625,6 +631,7 @@ namespace neptune {
                 obj.name = newName;
             })
         );        
+        // deprecate soon...
         main_lua_state.new_usertype<neptune::Color>("Color",
             sol::constructors<Color(Uint8, Uint8, Uint8, Uint8)>(),
             "getR", &Color::getR, "setR", &Color::setR,
@@ -829,7 +836,11 @@ namespace neptune {
         );
         main_lua_state.new_usertype<PlatformService>("PlatformService",
             "getExecutableDir", &PlatformService::getExecutableDir,
-            "getFileFromPicker", &PlatformService::getFromFilePicker,
+            "getFileFromPicker", sol::as_function([this](PlatformService& ps) {
+                std::string fileP = ps.getFromFilePicker();
+                SDL_RaiseWindow(window);
+                return fileP;
+            }),
             "popUpWindow", &PlatformService::popUp
         );
         main_lua_state.new_usertype<InputService>("InputService",

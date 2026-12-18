@@ -153,8 +153,7 @@ namespace neptune {
 
     class Game {
     public:
-        Workspace workspace;
-        InputService inputService;
+        void initSDL();
         void init();
         void initLua();
         void addLuaScript(const std::string& scriptPath) {
@@ -194,6 +193,8 @@ namespace neptune {
         std::vector<std::string> luaScripts;
         std::queue<sol::protected_function> initFuncs;
         mutable std::shared_mutex sceneMutex;
+        Workspace workspace;
+        InputService inputService;
         Camera camera;
         SceneLoadingService sceneLoadingService;
         PlatformService platformService;
