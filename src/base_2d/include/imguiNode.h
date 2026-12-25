@@ -6,10 +6,18 @@
 
 #include "helper.h"
 
-class ImGuiNode {
-public:
-    // new___ = ImGui::Begin___
-    bool newNode();
-    bool newChild();
-    bool newTooltip();
-};
+namespace neptune {
+    class ImGuiNode {
+    public:
+        // new___ = ImGui::Begin___
+        bool newWindow(const std::string& windowName, bool& passBool);
+        bool newText(const std::string& text);
+        bool newBtn(const std::string& btnText, sol::protected_function callbackFunc);
+            
+        // end object
+        bool endWindow();
+
+        // helpers
+        bool sameLine();
+    };
+}

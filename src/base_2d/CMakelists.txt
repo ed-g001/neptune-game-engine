@@ -23,7 +23,9 @@ set(SOURCES
     imgui/imgui_widgets.cc
     imgui/imgui.cc
     imgui/imgui_demo.cc
+    services/helper/ImGuiNode.cc
     services/ImGuiService.cc
+    services/LinkerService.cc
 )
 
 

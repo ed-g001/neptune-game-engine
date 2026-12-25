@@ -5,6 +5,9 @@
 #include <random>
 #include <map>
 
+#define SOL_ALL_SAFETIES_ON 1
+#include "sol/sol.hpp"
+
 /*
 * Lib stuff going to be RIPPED from simple
 * Its going to work different
@@ -15,24 +18,39 @@
 #define LIB_EXT ".dll"
 #define LIB_LOAD(name) LoadLibraryA(name)
 #define LIB_UNLOAD(lib) FreeLibrary((HMODULE)lib)
-#define LIB_GETFUNC(lib, func_name) GetProcAddress((HMODULE)lib, func_name)
+static inline void* getFunc(void* lib, const char* name) {
+    FARPROC proc = GetProcAddress((HMODULE)lib, name);
+    void* out = NULL;
+    memcpy(&out, &proc, sizeof(out));
+    return out;
+}
+#define LIB_GETFUNC(lib, func_name) getFunc(lib, func_name)
 #define OS "WIN"
 #else
 #include <unistd.h>
 #include <limits.h>
 #include <dlfcn.h>
-#define LIB_LOAD(name) dlopen(name, RTLD_LAZY)
+#define LIB_LOAD(name) dlopen(name, RTLD_NOW | RTLD_LOCAL)
 #define LIB_UNLOAD(lib) dlclose(lib)
 #define LIB_GETFUNC(lib, func_name) dlsym(lib, func_name)
 #endif
 
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
+#include <TargetConditionals.h>
+#if TARGET_OS_MAC
 #define LIB_EXT ".dylib"
 #define OS "MACOS"
+#else
+#define LIB_EXT "none"
+#define OS "M_Darwin"
+#endif
 #elif linux
 #define LIB_EXT ".so"
 #define OS "LINUX"
+#else
+#define LIB_EXT "none"
+#define OS "other"
 #endif
 
 namespace neptune {

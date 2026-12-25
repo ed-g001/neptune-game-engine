@@ -177,15 +177,6 @@ namespace neptune {
         }
     }
 
-    void* LinkerService::loadLib(const std::string& libName) {
-        return LIB_LOAD(libName.c_str());
-    }
-
-    int LinkerService::removeLib(void *lib)
-    {
-        return LIB_UNLOAD(lib);
-    }
-
     void Workspace::addObject(std::unique_ptr<neptune::Object> obj, sol::state& lua) {
         if (!obj) return;
         std::string objName = obj->name;
@@ -259,6 +250,13 @@ namespace neptune {
             game_log("Couldn't run Mix_Init! SDL_mixer Error: " + std::string(Mix_GetError()), neptune::CRITICAL);
         }
         game_log("Loaded mixer");
+        SDL_RWops* controllerData = SDL_RWFromConstMem(gamecontrollerdb, (int) sizeof(gamecontrollerdb));
+        int rCode = SDL_GameControllerAddMappingsFromRW(controllerData, 1);
+        if (rCode < 0) {
+            game_log("Couldn't map controllers input from RW! Error: " + std::string(SDL_GetError()), neptune::CRITICAL);
+        }
+        SDL_RWclose(controllerData);
+        game_log("Binded controller data");
     }
     void Game::init() {
         std::string execPath = getExecutablePath();

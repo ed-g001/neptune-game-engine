@@ -20,13 +20,15 @@
 
 #include "json.hpp"
 #include "pugixml.hpp"
-#define SOL_ALL_SAFETIES_ON 1
-#include "sol/sol.hpp"
+#include "helper.h"
 #include "objects.h"
 #include "gameLoaderHelper.h"
-#include "helper.h"
+#include "gamecontrollerdb.h"
 #include "struct.h"
 #include "os/platform.h"
+#include "ImGuiService.h"
+#include "LinkerService.h"
+#include "ControllerService.h"
 
 #ifdef NEPTUNE_DEBUG_GLOBAL
 #define GLOBAL_DEBUG true
@@ -79,29 +81,16 @@ namespace neptune {
         */
         std::unordered_map<std::string, pugi::xml_document> sceneData;
     };
-    class LinkerService {
-    public:
-        void loadNewLink(const std::string& libName);
-        void addFunctionFromLink(const std::string& libName, const std::string& funcName);
-        std::vector<std::string> returnAllFunctionsFromLink(const std::string& libName);
-    private:
-        void* loadLib(const std::string& libName);
-        template <typename Func>
-        Func getFunc(void* lib, const std::string& funcName) {
-            return reinterpret_cast<Func>(LIB_GETFUNC(lib, funcName.c_str()));
-        }
-        int removeLib(void* lib);
-    };
 
     class InputService {
     public:
         void bindKeybind(int key, sol::protected_function func);
         void runKeybindFunc(int key);
         void setCurrentKeyDown(int key) { currentKeyDown = key; }
-        void clearKey() {keybinds.clear();}
+        void clearKey() { keybinds.clear(); }
         int getKeyDown();
     private:
-        std::map<int, sol::protected_function> keybinds;
+        std::unordered_map<int, sol::protected_function> keybinds;
         int currentKeyDown = -1;
     };
 
@@ -128,27 +117,6 @@ namespace neptune {
 
         ObjectVariant* getDrawObject(const std::string& name);
         BaseObjectVariant* getObject(const std::string& name);
-    };
-
-    class ImGuiService {
-    public:
-        // new object
-        void newWindow(const std::string& windowName, bool& passBool);
-        void newText(const std::string& text);
-        void newBtn(const std::string& btnText, sol::protected_function callbackFunc);
-        
-        // end object
-        void endWindow();
-
-        // helpers
-        void sameLine();
-    private:
-        // return code, return string, will exit?
-        std::vector<std::tuple<int, std::string, bool>> returnCalls = {
-            {-1, "Internal Error", true},
-            {1, "Not running on update func! Expect GUI issues", false}
-        };
-        bool isRunningOnUpdateFunc = false;
     };
 
     class Game {
