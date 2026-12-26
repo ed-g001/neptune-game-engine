@@ -1,7 +1,7 @@
 local M = {}
 
 local backgroundColor = Color.new(140, 52, 235, 255)
-local start = 0
+local start = os.clock()
 local did = false
 
 function M.init()
