@@ -5,5 +5,6 @@
     </gameSettings>
     <script name="mainInitScript" path="init/mainInitScript.lua"></script>
     <script name="buttonHandlerScript" path="init/buttonHandlerScript.lua"></script>
+    <script name="controllerTest" path="init/controllerTest.lua"></script>
     <listener name="buttonFinishEvent"></listener>
 </game>

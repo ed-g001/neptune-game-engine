@@ -168,6 +168,7 @@ namespace neptune {
         PlatformService platformService;
         LinkerService linkerService;
         ImGuiService imGuiService;
+        ControllerService controllerService;
     };
 
 } // namespace neptune

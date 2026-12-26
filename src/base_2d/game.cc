@@ -251,11 +251,13 @@ namespace neptune {
         }
         game_log("Loaded mixer");
         SDL_RWops* controllerData = SDL_RWFromConstMem(gamecontrollerdb, (int) sizeof(gamecontrollerdb));
+        if (controllerData == NULL) {
+            game_log("Unable to load into raw data! Error: " + std::string(SDL_GetError()), neptune::CRITICAL);
+        }
         int rCode = SDL_GameControllerAddMappingsFromRW(controllerData, 1);
         if (rCode < 0) {
             game_log("Couldn't map controllers input from RW! Error: " + std::string(SDL_GetError()), neptune::CRITICAL);
         }
-        SDL_RWclose(controllerData);
         game_log("Binded controller data");
     }
     void Game::init() {
@@ -841,6 +843,23 @@ namespace neptune {
             }),
             "popUpWindow", &PlatformService::popUp
         );
+        main_lua_state.new_usertype<ControllerService>("ControllerService", 
+            "connectControllerFromId", &ControllerService::connectControllerFromId,
+            "connectController", &ControllerService::connectController,
+            "getControllerName", &ControllerService::getControllerName,
+            "getControllerVendor", &ControllerService::getControllerVendor,
+            "getControllerPID", &ControllerService::getControllerPID,
+            "bindButton", &ControllerService::bindButton,
+            "returnUsableControllerIds", sol::as_function([](ControllerService& cs, sol::this_state s) -> sol::object {
+                std::vector<int> l = cs.returnUsableControllerIds();
+                sol::state_view t_lua(s);
+                sol::table o = t_lua.create_table();
+                for (const int& i : l) {
+                    o.add(i);
+                }
+                return o;
+            })
+        );
         main_lua_state.new_usertype<InputService>("InputService",
             "getKeyDown", &InputService::getKeyDown,
             "bindKeybind", &InputService::bindKeybind
@@ -886,6 +905,9 @@ namespace neptune {
             }),
             "PlatformService", sol::property([](Game& g) -> PlatformService& {
                 return g.platformService;
+            }),
+            "ControllerService", sol::property([](Game& g) -> ControllerService& {
+                return g.controllerService;
             }),
             "loadNewScene", sol::as_function([this](Game& game, std::string newScene) {
                 newSceneToLoad = newScene;

@@ -26,6 +26,7 @@ set(SOURCES
     services/helper/ImGuiNode.cc
     services/ImGuiService.cc
     services/LinkerService.cc
+    services/ControllerService.cc
 )
 
 
